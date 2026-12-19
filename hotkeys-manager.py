@@ -8,13 +8,17 @@ import plistlib
 import sys
 import os
 import tempfile
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 UNIVERSAL_ACCESS = "com.apple.universalaccess"
 CUSTOM_MENU_KEY = "com.apple.custommenu.apps"
 KEY_EQUIVALENTS = "NSUserKeyEquivalents"
 # System Settings calls this one "All Applications".
 GLOBAL_DOMAIN = "NSGlobalDomain"
+# 卸载旧版 Keynote 后会残留一个空的沙盒容器，令 `defaults` 把 com.apple.Keynote
+# 域重定向到容器里：导出变成空壳、导入也写不进真实文件。对这一个域直接读写
+# ~/Library/Preferences 下的真实 plist，绕过重定向。其他域不受影响。
+REDIRECT_BUG_DOMAINS = {"com.apple.Keynote"}
 # A shortcut can be addressed by a menu path instead of a bare item title, which resolves
 # ambiguity when two menus share a title. Such a path is stored with ESC before every
 # component: typing "Format->Font->Show Fonts" in System Settings is stored as
@@ -59,6 +63,14 @@ def display_menu_name(menu_name: str) -> str:
     return "->".join(parts)
 
 
+def real_prefs_path(domain: str) -> Optional[str]:
+    """真实 plist 路径：仅当该域受容器重定向影响且真实文件存在时返回。"""
+    if domain not in REDIRECT_BUG_DOMAINS:
+        return None
+    path = os.path.join(os.path.expanduser("~"), "Library", "Preferences", domain + ".plist")
+    return path if os.path.isfile(path) else None
+
+
 def read_domain(domain: str) -> Dict[str, Any]:
     """Read a whole preference domain as a dict. Returns {} if missing or unreadable.
 
@@ -68,6 +80,13 @@ def read_domain(domain: str) -> Dict[str, Any]:
     XML unescaped. The result is malformed XML that Python refuses to parse. A binary plist
     has no such restriction.
     """
+    real = real_prefs_path(domain)
+    if real:
+        try:
+            with open(real, "rb") as f:
+                return plistlib.load(f) or {}
+        except (OSError, plistlib.InvalidFileException, ValueError):
+            return {}
     with tempfile.TemporaryDirectory() as tmpdir:
         path = os.path.join(tmpdir, "domain.plist")
         try:
@@ -140,6 +159,19 @@ def serialize_for_defaults(value: Any) -> str:
 
 def write_value(domain: str, key: str, value: Any) -> Tuple[bool, str]:
     """Write one key, preserving quotes, backslashes, Unicode, and menu-path controls."""
+    real = real_prefs_path(domain)
+    if real:
+        # 绕过容器重定向：直接合并进真实 plist，再刷新 cfprefsd 缓存。
+        try:
+            with open(real, "rb") as f:
+                data = plistlib.load(f) or {}
+            data[key] = value
+            with open(real, "wb") as f:
+                plistlib.dump(data, f, fmt=plistlib.FMT_BINARY)
+            refresh_preferences()
+            return True, ""
+        except (OSError, plistlib.InvalidFileException, ValueError) as error:
+            return False, str(error)
     try:
         serialized_value = serialize_for_defaults(value)
     except TypeError as error:

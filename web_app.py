@@ -291,6 +291,13 @@ def get_status():
     }
 
 
+def keynote_real_pref():
+    """Keynote 真实偏好文件路径。卸载旧版后残留的空容器会让 defaults 把
+    com.apple.Keynote 重定向到容器里，因此直接读写 ~/Library/Preferences 下的真实文件。"""
+    p = Path.home() / 'Library/Preferences/com.apple.Keynote.plist'
+    return p if p.is_file() else None
+
+
 def export_to_data_dir(add):
     """把本机快捷键导出到数据目录，返回是否成功。"""
     data_dir = get_data_dir()
@@ -306,9 +313,15 @@ def export_to_data_dir(add):
     add('已导出 my_hotkeys.json')
 
     add('导出 Keynote 设置备份...')
-    rc, out = run_cmd(['defaults', 'export', 'com.apple.Keynote', str(data_dir / 'com.apple.Keynote.plist')])
-    if rc != 0:
-        add('导出 Keynote 备份提示：' + out, 'log-err')
+    real_kp = keynote_real_pref()
+    if real_kp:
+        import shutil
+        shutil.copy2(real_kp, data_dir / 'com.apple.Keynote.plist')
+        add('已导出 Keynote 设置备份')
+    else:
+        rc, out = run_cmd(['defaults', 'export', 'com.apple.Keynote', str(data_dir / 'com.apple.Keynote.plist')])
+        if rc != 0:
+            add('导出 Keynote 备份提示：' + out, 'log-err')
 
     add('导出系统级快捷键...')
     sp = data_dir / 'symbolichotkeys.plist'
@@ -327,7 +340,12 @@ def import_from_data_dir(add):
     data_dir = get_data_dir()
     add('恢复 Keynote 设置备份...')
     kp = data_dir / 'com.apple.Keynote.plist'
-    if kp.exists():
+    real_kp = keynote_real_pref()
+    if kp.exists() and real_kp:
+        import shutil
+        shutil.copy2(kp, real_kp)
+        add('已恢复 Keynote 设置备份')
+    elif kp.exists():
         rc, out = run_cmd(['defaults', 'import', 'com.apple.Keynote', str(kp)])
         if rc != 0:
             add('恢复 Keynote 备份提示：' + out, 'log-err')

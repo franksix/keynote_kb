@@ -438,6 +438,49 @@
     display: none;
   }
 
+  /* 注意事项页 */
+  .notes-wrap {
+    flex: 1; min-height: 0; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 14px;
+    padding-right: 4px;
+  }
+  .notes-hero {
+    background: var(--danger-soft); border: 1px solid #f3cfca;
+    border-radius: 22px; padding: 20px 22px;
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .notes-hero-icon {
+    flex: 0 0 auto; width: 40px; height: 40px; border-radius: 13px;
+    background: #fff; color: var(--danger);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .notes-hero h3 { margin: 0 0 6px; font-size: 16px; font-weight: 680; color: var(--danger); }
+  .notes-hero p { margin: 0; font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+  .notes-card {
+    background: var(--surface-soft); border: 1px solid var(--border);
+    border-radius: 22px; padding: 18px 22px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .notes-card h3 { margin: 0; font-size: 15px; font-weight: 680; }
+  .notes-card p, .notes-card li { margin: 0; font-size: 13px; color: var(--text-muted); line-height: 1.7; }
+  .notes-card ul { margin: 0; padding-left: 20px; }
+  .notes-card li + li { margin-top: 6px; }
+  .notes-card code {
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px;
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 1px 5px; border-radius: 5px; color: var(--teal-dark);
+  }
+  .notes-card kbd {
+    display: inline-block; padding: 1px 7px; border-radius: 6px;
+    background: var(--teal-soft); color: var(--teal-dark);
+    font-family: inherit; font-size: 12px; font-weight: 600;
+  }
+  .notes-tip {
+    background: var(--teal-soft); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 16px;
+    font-size: 13px; color: var(--teal-dark); line-height: 1.6;
+  }
+
   @media (max-width: 700px) {
     body { padding: 10px; }
     .app-shell { grid-template-columns: 60px 1fr; border-radius: 20px; }
@@ -491,6 +534,14 @@
     </a>
 
     <a class="rail-dot off" id="railRepoDot" target="_blank" rel="noopener" title="未连接云端仓库"></a>
+
+    <button class="rail-btn" data-view="notes" title="注意事项" onclick="switchView('notes')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M9.6 9a2.6 2.6 0 0 1 5 .9c0 1.8-2.6 2.1-2.6 4"></path>
+        <path d="M12 17.2h.01"></path>
+      </svg>
+    </button>
   </aside>
 
   <!-- 右侧主区域 -->
@@ -571,6 +622,42 @@
         <div id="setupBody"></div>
       </div>
     </section>
+
+    <!-- 注意事项页 -->
+    <section class="view" id="view-notes">
+      <div class="notes-wrap">
+        <div class="notes-hero">
+          <div class="notes-hero-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path>
+              <path d="M12 9v4M12 17h.01"></path>
+            </svg>
+          </div>
+          <div>
+            <h3>不要添加 Esc 和 F1–F12 作为快捷键</h3>
+            <p>这类按键属于系统级功能键，容易和系统功能冲突，也最容易在导出、备份、恢复的过程中损坏。建议改用字母键组合。</p>
+          </div>
+        </div>
+
+        <div class="notes-card">
+          <h3>为什么不建议</h3>
+          <ul>
+            <li><strong>系统占用：</strong>macOS 已把 F1–F12 用于亮度、音量、调度中心等功能，Esc 也承担取消/退出等系统行为，绑定后可能失效或误触。</li>
+            <li><strong>容易损坏：</strong>功能键在配置里不是普通字符（例如 F10 存为私用区字符 <code>U+F70D</code>），编码一旦出错就会变成 <kbd>Command+Enter</kbd> 之类的错误组合。</li>
+            <li><strong>跨设备不可靠：</strong>不同键盘、不同 macOS 版本对功能键的处理不一致，换台电脑往往就失效了。</li>
+          </ul>
+        </div>
+
+        <div class="notes-card">
+          <h3>推荐做法</h3>
+          <p>用字母或数字键配合修饰键，例如 <kbd>Command + Shift + K</kbd>、<kbd>Option + L</kbd>。这类组合在各版本 macOS 和键盘之间最稳定，也便于备份恢复。</p>
+        </div>
+
+        <div class="notes-tip">
+          如果确实要用功能键（例如 Keynote 的「显示对象列表」），请到「系统设置 → 键盘 → 键盘快捷键 → App 快捷键」里添加；沙盒应用只有这样才能写入快捷键配置。
+        </div>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -610,7 +697,7 @@ function switchView(view) {
   document.querySelectorAll('.view').forEach(v => {
     v.classList.toggle('active', v.id === 'view-' + view);
   });
-  const titles = { actions: '控制台', shortcuts: '已存快捷键', logs: '执行日志', setup: '云同步设置' };
+  const titles = { actions: '控制台', shortcuts: '已存快捷键', logs: '执行日志', setup: '云同步设置', notes: '注意事项' };
   document.getElementById('topTitle').textContent = titles[view] || '';
 }
 async function api(path, method = 'GET', body = null) {
