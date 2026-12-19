@@ -84,6 +84,15 @@
     background: var(--teal-bright);
     box-shadow: 0 0 0 4px var(--teal-soft);
     margin: 8px 0;
+    flex: 0 0 auto;
+    transition: 0.15s;
+  }
+  .rail-dot:hover { background: var(--teal-dark); box-shadow: 0 0 0 5px var(--teal-soft); }
+  .rail-dot.off {
+    background: #c9d6d3;
+    box-shadow: 0 0 0 4px #edf3f1;
+    pointer-events: none;
+    cursor: default;
   }
 
   /* 主区域 */
@@ -481,7 +490,7 @@
       </svg>
     </a>
 
-    <div class="rail-dot" title="本地面板运行中"></div>
+    <a class="rail-dot off" id="railRepoDot" target="_blank" rel="noopener" title="未连接云端仓库"></a>
   </aside>
 
   <!-- 右侧主区域 -->
@@ -753,13 +762,20 @@ const SETUP_STEPS = ['应用凭据', '创建仓库', '本地目录', '授权', '
 function updateCloudBadge(st) {
   const badge = document.getElementById('cloudBadge');
   const text = document.getElementById('cloudBadgeText');
+  const dot = document.getElementById('railRepoDot');
   if (!st) { text.textContent = '云同步设置'; badge.classList.remove('on'); return; }
-  if (st.connected) {
+  if (st.connected && st.repo) {
     text.textContent = '已连接 ' + st.repo;
     badge.classList.add('on');
+    dot.href = 'https://github.com/' + st.repo;
+    dot.title = '打开云端仓库 ' + st.repo;
+    dot.classList.remove('off');
   } else {
     text.textContent = '云同步未连接';
     badge.classList.remove('on');
+    dot.removeAttribute('href');
+    dot.title = '未连接云端仓库';
+    dot.classList.add('off');
   }
 }
 function renderSetupSteps(current) {
