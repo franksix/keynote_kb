@@ -203,14 +203,23 @@
   }
   .icon-btn.primary:hover:not(:disabled) { background: var(--teal-dark); }
 
-  /* 快捷键页 */
+  /* 快捷键页：列表头（左统计 + 右控件） */
   .shortcuts-toolbar {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
+    justify-content: space-between;
+    gap: 12px;
     flex-shrink: 0;
+    padding: 0 2px;
   }
+  .list-summary {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tool-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
   .tool-btn {
     display: inline-flex;
     align-items: center;
@@ -226,7 +235,25 @@
     transition: 0.15s;
   }
   .tool-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .tool-btn:hover { background: var(--teal-soft); color: var(--teal-dark); }
+  .tool-btn:hover:not(:disabled) { background: var(--teal-soft); color: var(--teal-dark); }
+  .tool-btn .ico-unfold { display: none; }
+  .tool-btn.collapsed .ico-fold { display: none; }
+  .tool-btn.collapsed .ico-unfold { display: inline; }
+  .icon-tool-btn {
+    width: 30px; height: 30px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: #3b5550;
+    border-radius: 50%;
+    padding: 0;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .icon-tool-btn:hover:not(:disabled) { background: var(--teal-soft); color: var(--teal-dark); }
+  .icon-tool-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .icon-tool-btn.spin svg { animation: kb-spin 0.6s linear; }
+  @keyframes kb-spin { to { transform: rotate(360deg); } }
   .shortcuts-wrap {
     flex: 1;
     min-height: 0;
@@ -588,12 +615,17 @@
     <!-- 快捷键页 -->
     <section class="view" id="view-shortcuts">
       <div class="shortcuts-toolbar">
-        <button class="tool-btn" id="btnRefresh" onclick="doRefresh()" title="刷新快捷键列表">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
-          刷新
-        </button>
-        <button class="tool-btn" onclick="setAllGroups(true)" title="折叠所有应用">全部折叠</button>
-        <button class="tool-btn" onclick="setAllGroups(false)" title="展开所有应用">全部展开</button>
+        <div class="list-summary" id="listSummary">读取中...</div>
+        <div class="tool-actions">
+          <button class="tool-btn" id="btnToggleAll" onclick="toggleAllGroups()" title="折叠所有应用">
+            <svg class="ico-fold" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"></path></svg>
+            <svg class="ico-unfold" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+            <span id="toggleAllText">折叠全部</span>
+          </button>
+          <button class="icon-tool-btn" id="btnRefresh" onclick="doRefresh()" title="刷新快捷键列表" aria-label="刷新快捷键列表">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+          </button>
+        </div>
       </div>
       <div class="shortcuts-wrap" id="hotkeysArea">
         <div class="empty-state">读取中...</div>
@@ -726,6 +758,7 @@ function toggleGroup(appId) {
   else collapsedApps.add(appId);
   const group = document.querySelector('.shortcut-group[data-app="' + CSS.escape(appId) + '"]');
   if (group) applyGroupState(group, collapsedApps.has(appId));
+  updateToggleAllBtn();
 }
 function setAllGroups(collapsed) {
   collapsedApps.clear();
@@ -733,14 +766,35 @@ function setAllGroups(collapsed) {
     if (collapsed) collapsedApps.add(group.dataset.app);
     applyGroupState(group, collapsed);
   });
+  updateToggleAllBtn();
+}
+function allGroupsCollapsed() {
+  const groups = Array.from(document.querySelectorAll('.shortcut-group'));
+  return groups.length > 0 && groups.every(g => g.classList.contains('collapsed'));
+}
+function updateToggleAllBtn() {
+  const btn = document.getElementById('btnToggleAll');
+  const collapsed = allGroupsCollapsed();
+  btn.classList.toggle('collapsed', collapsed);
+  document.getElementById('toggleAllText').textContent = collapsed ? '展开' : '折叠';
+  btn.title = collapsed ? '展开所有应用' : '折叠所有应用';
+  btn.disabled = document.querySelectorAll('.shortcut-group').length === 0;
+}
+function toggleAllGroups() {
+  setAllGroups(!allGroupsCollapsed());
 }
 function renderStatus(st) {
   document.getElementById('lastUpdated').textContent = '最后备份 ' + (st.last_updated || '未知');
   if (st.setup) updateCloudBadge(st.setup);
   const apps = st.hotkeys || [];
   const area = document.getElementById('hotkeysArea');
+  const total = apps.reduce((n, a) => n + (a.keys || []).length, 0);
+  document.getElementById('listSummary').textContent = apps.length
+    ? apps.length + ' 个应用 · ' + total + ' 项快捷键'
+    : '暂无自定义快捷键';
   if (!apps.length) {
     area.innerHTML = '<div class="empty-state">暂无自定义快捷键</div>';
+    updateToggleAllBtn();
     return;
   }
   let html = '';
@@ -763,6 +817,7 @@ function renderStatus(st) {
     html += '</ul></div>';
   });
   area.innerHTML = html;
+  updateToggleAllBtn();
 }
 async function loadStatus(showLog) {
   try {
@@ -838,7 +893,12 @@ function cloudAction(path, startMsg, confirmMsg) {
   runAction(path, startMsg, null);
 }
 function doRefresh() {
-  if (!busy) loadStatus(true);
+  if (busy) return;
+  const btn = document.getElementById('btnRefresh');
+  btn.classList.remove('spin');
+  void btn.offsetWidth;
+  btn.classList.add('spin');
+  loadStatus(true);
 }
 
 /* ---------- 云同步向导 ---------- */
