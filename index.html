@@ -3,121 +3,425 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>快捷键备份面板</title>
+<title>快捷键备份</title>
 <style>
+  :root {
+    --teal: #00897b;
+    --teal-bright: #00a88f;
+    --teal-dark: #00695c;
+    --teal-soft: #e3f5f2;
+    --teal-soft-2: #cdebdf;
+    --green-soft: #eaf6ee;
+    --green-dark: #1c7c4c;
+    --bg: #eef6f4;
+    --surface: #ffffff;
+    --surface-soft: #f6fbfa;
+    --border: #dfeeeb;
+    --text: #182220;
+    --text-muted: #657773;
+    --danger: #d32f2f;
+    --danger-soft: #fdecea;
+    --shadow: 0 24px 60px rgba(0, 77, 64, 0.12), 0 4px 14px rgba(0, 0, 0, 0.04);
+  }
   * { box-sizing: border-box; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
-    background: #f5f5f7;
-    color: #1d1d1f;
+    background: radial-gradient(circle at top left, #e2f3f0 0%, #f1f7f6 50%, #eaf1f0 100%);
+    color: var(--text);
     margin: 0;
-    padding: 28px 16px 48px;
-    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 18px;
   }
-  .container { max-width: 860px; margin: 0 auto; }
-  .card {
+  .app-shell {
+    width: min(980px, 100%);
+    height: min(680px, calc(100vh - 48px));
+    min-height: 560px;
+    background: var(--surface);
+    border-radius: 28px;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    overflow: hidden;
+  }
+
+  /* 左侧图标导航栏 */
+  .rail {
+    background: #f4faf8;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 0;
+    gap: 10px;
+  }
+  .rail-logo {
+    width: 44px; height: 44px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, var(--teal-bright), var(--teal-dark));
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 14px rgba(0, 137, 123, 0.25);
+    margin-bottom: 14px;
+  }
+  .rail-btn {
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    border: none;
+    background: transparent;
+    color: #5d706c;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .rail-btn:hover { background: #e7f3f0; color: var(--teal-dark); }
+  .rail-btn.active { background: var(--teal-soft-2); color: var(--teal-dark); }
+  .rail-spacer { flex: 1; }
+  .rail-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--teal-bright);
+    box-shadow: 0 0 0 4px var(--teal-soft);
+    margin: 8px 0;
+  }
+
+  /* 主区域 */
+  .main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--surface);
+    padding: 22px 26px;
+    gap: 16px;
+  }
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .top-title {
+    font-size: 15px;
+    font-weight: 650;
+    color: var(--text-muted);
+  }
+  .time-badge {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 12px;
+    white-space: nowrap;
+  }
+
+  .view { display: none; flex: 1; min-height: 0; flex-direction: column; }
+  .view.active { display: flex; }
+
+  /* 控制台页：最多 5 个核心元素 */
+  .actions-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+  }
+  .action-card {
+    border-radius: 26px;
+    border: 1px solid #d5ebe6;
+    background: linear-gradient(155deg, #e6f7f4 0%, #f8fcfb 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.15s;
+    padding: 20px;
+    font-family: inherit;
+    color: var(--text);
+  }
+  .action-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 137, 123, 0.1); }
+  .action-card:active { transform: scale(0.98); }
+  .action-card.restore {
+    background: linear-gradient(155deg, #edf7f0 0%, #f9fcfa 100%);
+    border-color: #d7ebde;
+  }
+  .action-circle {
+    width: 76px; height: 76px;
+    border-radius: 50%;
+    background: var(--teal);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 10px 22px rgba(0, 137, 123, 0.25);
+  }
+  .action-card.restore .action-circle {
     background: #fff;
-    border-radius: 16px;
-    padding: 24px 28px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-    margin-bottom: 18px;
+    color: var(--green-dark);
+    border: 1px solid #cfe6d6;
+    box-shadow: 0 6px 16px rgba(28, 124, 76, 0.12);
   }
-  .header h1 { margin: 0 0 6px; font-size: 26px; }
-  .header p { margin: 0; color: #6e6e73; font-size: 14px; }
-  .meta {
-    display: flex; flex-wrap: wrap; gap: 10px 14px;
-    margin-top: 14px; font-size: 13px; color: #424245;
+  .action-label {
+    font-size: 16px;
+    font-weight: 680;
   }
-  .meta span { background: #f5f5f7; padding: 5px 10px; border-radius: 8px; }
-  h2 { font-size: 19px; margin: 0 0 14px; padding-left: 12px; border-left: 4px solid #0071e3; }
-  .shortcut-group { border: 1px solid #e5e5ea; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
-  .shortcut-app { font-weight: 600; font-size: 15px; margin-bottom: 8px; }
-  .bundle-id { font-weight: 400; color: #8e8e93; font-size: 12px; margin-left: 6px; }
-  .shortcut-list { list-style: none; padding: 0; margin: 0; }
+  .action-sub {
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .bottom-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding-top: 4px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: #3b5550;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: 0.15s;
+    font-family: inherit;
+  }
+  .icon-btn:hover:not(:disabled) { background: var(--teal-soft); color: var(--teal-dark); }
+  .icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .icon-btn.primary {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #fff;
+  }
+  .icon-btn.primary:hover:not(:disabled) { background: var(--teal-dark); }
+
+  /* 快捷键页 */
+  .shortcuts-wrap {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .shortcut-group {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 16px 18px;
+  }
+  .shortcut-head {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 10px;
+    font-weight: 680; font-size: 15px;
+  }
+  .shortcut-head span { color: #95a7a4; font-weight: 400; font-size: 12px; }
+  .shortcut-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
   .shortcut-list li {
+    background: #fff;
+    border: 1px solid #e8f1ef;
+    border-radius: 14px;
+    padding: 11px 14px;
     display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    padding: 8px 0; border-top: 1px solid #f0f0f2;
   }
-  .shortcut-list li:first-child { border-top: none; }
-  .shortcut-key { white-space: nowrap; font-size: 13px; color: #6e6e73; }
+  .shortcut-name { font-size: 14px; font-weight: 500; }
+  .shortcut-key { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); white-space: nowrap; }
   kbd {
-    display: inline-block; background: #f5f5f7; border: 1px solid #d2d2d7;
-    border-bottom-width: 2px; border-radius: 6px; padding: 2px 8px;
-    font-size: 13px; color: #1d1d1f; margin-right: 6px;
+    background: var(--teal-soft);
+    border: 1px solid #b9e0d9;
+    border-bottom-width: 2px;
+    border-radius: 9px;
+    padding: 3px 9px;
+    font-size: 13px;
+    font-weight: 650;
+    color: #00594e;
+    font-family: inherit;
   }
-  .raw { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 12px; color: #8e8e93; }
-  .empty { color: #8e8e93; margin: 0; }
-  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
-  button {
-    border: none; border-radius: 10px; padding: 10px 16px;
-    font-size: 14px; cursor: pointer; transition: 0.15s;
+  .raw { font-family: "SF Mono", Menlo, monospace; font-size: 12px; color: #9aa9a6; }
+  .empty-state {
+    margin: auto;
+    color: var(--text-muted);
+    font-size: 14px;
   }
-  button:disabled { opacity: 0.5; cursor: not-allowed; }
-  .btn-primary { background: #0071e3; color: #fff; }
-  .btn-primary:hover:not(:disabled) { background: #0077ed; }
-  .btn-restore { background: #34c759; color: #fff; }
-  .btn-restore:hover:not(:disabled) { background: #30b753; }
-  .btn-secondary { background: #e8e8ed; color: #1d1d1f; }
-  .btn-secondary:hover:not(:disabled) { background: #dcdce2; }
-  .tip {
-    background: #fff8e1; border: 1px solid #f0d58c; border-radius: 10px;
-    padding: 10px 14px; font-size: 13px; margin-top: 10px;
+
+  /* 日志页 */
+  .log-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .log-bar {
+    display: flex;
+    justify-content: flex-end;
+    flex-shrink: 0;
   }
   .log-box {
-    background: #1c1c1e; color: #f5f5f7; border-radius: 12px;
-    padding: 14px 16px; height: 260px; overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+    background: #14201e;
+    color: #d9f2ec;
+    border-radius: 18px;
+    padding: 14px 16px;
+    overflow-y: auto;
     font-family: "SF Mono", Menlo, Consolas, monospace;
-    font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-all;
+    font-size: 12px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-all;
   }
   .log-line { margin: 2px 0; }
-  .log-err { color: #ff6961; }
+  .log-err { color: #ff7b72; }
   .log-ok { color: #7ee787; }
-  .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #34c759; margin-right: 6px; }
-  a { color: #0071e3; text-decoration: none; }
-  a:hover { text-decoration: underline; }
+
   .banner {
-    background: #ffebee; color: #b71c1c; padding: 10px 14px;
-    border-radius: 10px; margin-bottom: 14px; font-size: 13px; display: none;
+    background: var(--danger-soft);
+    color: var(--danger);
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 13px;
+    display: none;
+  }
+
+  @media (max-width: 700px) {
+    body { padding: 10px; }
+    .app-shell { grid-template-columns: 60px 1fr; border-radius: 20px; }
+    .rail-logo, .rail-btn { width: 38px; height: 38px; border-radius: 12px; }
+    .main { padding: 16px; }
+    .actions-row { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
-<div class="container">
-  <div class="card header">
-    <h1><span class="status-dot"></span>快捷键备份面板</h1>
-    <p>本地控制面板 · 关闭浏览器标签页后自动退出</p>
-    <div class="meta">
-      <span>仓库：<a href="https://github.com/franksix/keynote_kb" target="_blank">franksix/keynote_kb</a></span>
-      <span>本地路径：<code>~/Desktop/keynote_kb</code></span>
-      <span>最后备份：<b id="lastUpdated">读取中...</b></span>
+<div class="app-shell">
+
+  <!-- 左侧窄图标导航栏 -->
+  <aside class="rail">
+    <div class="rail-logo" title="快捷键备份">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="6" width="18" height="12" rx="3"></rect>
+        <path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"></path>
+      </svg>
     </div>
-  </div>
 
-  <div class="banner" id="tokenBanner">请双击桌面上的「启动快捷键面板」打开本页面。</div>
+    <button class="rail-btn active" data-view="actions" title="控制台" onclick="switchView('actions')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="2"></rect>
+        <rect x="14" y="3" width="7" height="7" rx="2"></rect>
+        <rect x="3" y="14" width="7" height="7" rx="2"></rect>
+        <rect x="14" y="14" width="7" height="7" rx="2"></rect>
+      </svg>
+    </button>
 
-  <div class="card">
-    <h2>仓库中保存的快捷键</h2>
-    <div id="hotkeysArea"><p class="empty">正在读取...</p></div>
-  </div>
+    <button class="rail-btn" data-view="shortcuts" title="已存快捷键" onclick="switchView('shortcuts')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="5" width="20" height="14" rx="3"></rect>
+        <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 17h8"></path>
+      </svg>
+    </button>
 
-  <div class="card">
-    <h2>操作</h2>
-    <div class="btn-row">
-      <button class="btn-primary" id="btnBackup" onclick="doBackup()">一键备份并上传</button>
-      <button class="btn-restore" id="btnRestore" onclick="doRestore()">一键从仓库恢复</button>
-      <button class="btn-secondary" id="btnPull" onclick="doPull()">从 GitHub 拉取最新</button>
-      <button class="btn-secondary" id="btnRefresh" onclick="doRefresh()">刷新显示</button>
+    <button class="rail-btn" data-view="logs" title="执行日志" onclick="switchView('logs')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+        <path d="M7 9l3 3-3 3M13 15h4"></path>
+      </svg>
+    </button>
+
+    <div class="rail-spacer"></div>
+
+    <a class="rail-btn" href="https://github.com/franksix/keynote_kb" target="_blank" title="打开 GitHub 仓库">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.17c-3.2.7-3.88-1.36-3.88-1.36-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+      </svg>
+    </a>
+
+    <div class="rail-dot" title="本地面板运行中"></div>
+  </aside>
+
+  <!-- 右侧主区域 -->
+  <main class="main">
+    <div class="banner" id="tokenBanner">请双击桌面上的「启动快捷键面板.command」打开</div>
+
+    <div class="top-bar">
+      <div class="top-title" id="topTitle">控制台</div>
+      <div class="time-badge" id="lastUpdated" title="最后备份时间">读取中...</div>
     </div>
-    <div class="tip">
-      <b>备份前：</b>先在“系统设置 → 键盘 → 键盘快捷键 → App 快捷键”改好并点右下角“完成”。<br>
-      <b>恢复前：</b>请先退出 Keynote 和其他要恢复快捷键的软件。
-    </div>
-  </div>
 
-  <div class="card">
-    <h2>执行日志</h2>
-    <div class="log-box" id="logBox"><div class="log-line">等待操作...</div></div>
-  </div>
+    <!-- 控制台：只保留 5 个核心元素 -->
+    <section class="view active" id="view-actions">
+      <div class="actions-row">
+        <button class="action-card" id="btnBackup" onclick="doBackup()" title="导出本机快捷键并上传到 GitHub">
+          <div class="action-circle">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 16V4M12 4l-4 4M12 4l4 4"></path>
+              <path d="M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"></path>
+            </svg>
+          </div>
+          <div class="action-label">备份</div>
+          <div class="action-sub">导出并上传</div>
+        </button>
+
+        <button class="action-card restore" id="btnRestore" onclick="doRestore()" title="把仓库里的快捷键恢复到本机">
+          <div class="action-circle">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4v12M12 16l-4-4M12 16l4-4"></path>
+              <path d="M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"></path>
+            </svg>
+          </div>
+          <div class="action-label">恢复</div>
+          <div class="action-sub">写回本机</div>
+        </button>
+      </div>
+
+      <div class="bottom-bar">
+        <button class="icon-btn" id="btnPull" onclick="doPull()" title="从 GitHub 拉取最新">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"></path>
+            <path d="M21 3v6h-6M3 21v-6h6"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnRefresh" onclick="doRefresh()" title="刷新显示">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+        <button class="icon-btn primary" onclick="switchView('logs')" title="查看日志">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+            <path d="M7 9l3 3-3 3M13 15h4"></path>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- 快捷键页 -->
+    <section class="view" id="view-shortcuts">
+      <div class="shortcuts-wrap" id="hotkeysArea">
+        <div class="empty-state">读取中...</div>
+      </div>
+    </section>
+
+    <!-- 日志页 -->
+    <section class="view" id="view-logs">
+      <div class="log-wrap">
+        <div class="log-bar">
+          <button class="icon-btn" onclick="clearLog()" title="清空日志">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="log-box" id="logBox"><div class="log-line">等待操作...</div></div>
+      </div>
+    </section>
+  </main>
 </div>
 
 <script>
@@ -129,8 +433,7 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
 function now() {
-  const d = new Date();
-  return d.toTimeString().slice(0, 8);
+  return new Date().toTimeString().slice(0, 8);
 }
 function logLine(text, cls) {
   const div = document.createElement('div');
@@ -140,13 +443,24 @@ function logLine(text, cls) {
   logBox.scrollTop = logBox.scrollHeight;
 }
 function clearLog() {
-  logBox.innerHTML = '';
+  logBox.innerHTML = '<div class="log-line">等待操作...</div>';
 }
 function setBusy(v) {
   busy = v;
   ['btnBackup','btnRestore','btnPull','btnRefresh'].forEach(id => {
-    document.getElementById(id).disabled = v;
+    const el = document.getElementById(id);
+    if (el) el.disabled = v;
   });
+}
+function switchView(view) {
+  document.querySelectorAll('.rail-btn[data-view]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.view === view);
+  });
+  document.querySelectorAll('.view').forEach(v => {
+    v.classList.toggle('active', v.id === 'view-' + view);
+  });
+  const titles = { actions: '控制台', shortcuts: '已存快捷键', logs: '执行日志' };
+  document.getElementById('topTitle').textContent = titles[view] || '';
 }
 async function api(path, method = 'GET') {
   const res = await fetch(path, {
@@ -160,20 +474,20 @@ async function api(path, method = 'GET') {
   return res.json();
 }
 function renderStatus(st) {
-  document.getElementById('lastUpdated').textContent = st.last_updated || '未知';
+  document.getElementById('lastUpdated').textContent = '最后备份 ' + (st.last_updated || '未知');
+  const apps = st.hotkeys || [];
   const area = document.getElementById('hotkeysArea');
-  if (!st.hotkeys || !st.hotkeys.length) {
-    area.innerHTML = '<p class="empty">（仓库里暂时没有自定义快捷键）</p>';
+  if (!apps.length) {
+    area.innerHTML = '<div class="empty-state">暂无自定义快捷键</div>';
     return;
   }
   let html = '';
-  st.hotkeys.forEach(app => {
+  apps.forEach(app => {
     html += '<div class="shortcut-group">';
-    html += '<div class="shortcut-app">' + esc(app.app_name) +
-            ' <span class="bundle-id">' + esc(app.app_id) + '</span></div>';
+    html += '<div class="shortcut-head">' + esc(app.app_name) + ' <span>' + esc(app.app_id) + '</span></div>';
     html += '<ul class="shortcut-list">';
-    app.keys.forEach(k => {
-      html += '<li><span>' + esc(k.name) + '</span>' +
+    (app.keys || []).forEach(k => {
+      html += '<li><span class="shortcut-name">' + esc(k.name) + '</span>' +
               '<span class="shortcut-key"><kbd>' + esc(k.pretty) + '</kbd>' +
               '<span class="raw">' + esc(k.combo) + '</span></span></li>';
     });
@@ -185,7 +499,7 @@ async function loadStatus(showLog) {
   try {
     const st = await api('/api/status');
     renderStatus(st);
-    if (showLog) logLine('已刷新列表', 'log-ok');
+    if (showLog) logLine('已刷新', 'log-ok');
   } catch (e) {
     if (showLog) logLine('刷新失败：' + e.message, 'log-err');
   }
@@ -200,39 +514,37 @@ async function runAction(path, startMsg, confirmMsg) {
     const data = await api(path, 'POST');
     if (data.log) {
       data.log.forEach(line => {
-        if (typeof line === 'string') logLine(line, line.includes('失败') || line.includes('错误') ? 'log-err' : '');
-        else logLine(line.text || String(line), line.cls || '');
+        if (typeof line === 'string') {
+          logLine(line, line.includes('失败') || line.includes('错误') ? 'log-err' : '');
+        } else {
+          logLine(line.text || String(line), line.cls || '');
+        }
       });
     }
     if (data.status) renderStatus(data.status);
-    logLine(data.ok ? '操作完成' : '操作结束，但有错误，请查看上面日志', data.ok ? 'log-ok' : 'log-err');
+    logLine(data.ok ? '完成' : '结束但有错误', data.ok ? 'log-ok' : 'log-err');
   } catch (e) {
-    logLine('执行失败：' + e.message, 'log-err');
+    logLine('失败：' + e.message, 'log-err');
   } finally {
     setBusy(false);
   }
 }
 function doBackup() {
-  runAction('/api/backup', '开始备份本机快捷键并上传到 GitHub...',
-    '将导出本机自定义快捷键并推送到 GitHub，确定继续？');
+  runAction('/api/backup', '开始备份并上传...', '导出本机快捷键并推送到 GitHub？');
 }
 function doRestore() {
-  runAction('/api/restore', '开始从仓库恢复快捷键到本机...',
-    '恢复会覆盖本机当前的自定义快捷键，请先退出 Keynote 等软件。确定继续？');
+  runAction('/api/restore', '开始从仓库恢复...', '恢复会覆盖本机当前自定义快捷键，确定继续？');
 }
 function doPull() {
-  runAction('/api/pull', '正在从 GitHub 拉取最新仓库...', null);
+  runAction('/api/pull', '从 GitHub 拉取最新...', null);
 }
 function doRefresh() {
-  if (busy) return;
-  loadStatus(true);
+  if (!busy) loadStatus(true);
 }
-
 async function ping() {
   if (!TOKEN) return;
   try { await api('/api/ping', 'POST'); } catch (e) {}
 }
-
 window.addEventListener('load', async () => {
   if (!TOKEN) {
     document.getElementById('tokenBanner').style.display = 'block';
@@ -240,11 +552,8 @@ window.addEventListener('load', async () => {
   }
   await ping();
   await loadStatus(false);
-  setInterval(() => {
-    if (!document.hidden) ping();
-  }, 3000);
+  setInterval(() => { if (!document.hidden) ping(); }, 3000);
 });
-
 window.addEventListener('pagehide', () => {
   if (TOKEN && navigator.sendBeacon) {
     navigator.sendBeacon('/api/closing?token=' + encodeURIComponent(TOKEN));
