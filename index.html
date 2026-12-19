@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>快捷键备份与恢复</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    background: #f5f5f7;
+    color: #1d1d1f;
+    margin: 0;
+    padding: 32px 16px;
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  h1 { font-size: 26px; margin-top: 0; }
+  h2 { font-size: 19px; margin-top: 32px; border-left: 4px solid #0071e3; padding-left: 10px; }
+  ol, ul { padding-left: 22px; }
+  li { margin: 8px 0; }
+  .cmd-box {
+    position: relative;
+    background: #1e1e1e;
+    color: #f5f5f5;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: #0071e3;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: #0077ed; }
+  .tip {
+    background: #fff8e1;
+    border: 1px solid #f0d58c;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 14px;
+  }
+  .shortcut {
+    background: #f5f5f7;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 10px 0;
+  }
+  code {
+    background: #e8e8ed;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 13px;
+  }
+  a { color: #0071e3; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>快捷键备份与恢复</h1>
+
+  <h2>当前已备份的快捷键</h2>
+  <div class="shortcut">
+    <strong>Keynote 讲演.app</strong><br>
+    拷贝动画：<code>⇧⌘C</code>（存储值 <code>@$c</code>）
+  </div>
+
+  <h2>一、备份：把本机快捷键导出并上传到 GitHub</h2>
+  <ol>
+    <li>打开“系统设置 → 键盘 → 键盘快捷键 → App 快捷键”，改好快捷键后点右下角“完成”。</li>
+    <li>打开“终端”。</li>
+    <li>复制下面命令并回车：</li>
+  </ol>
+  <div class="cmd-box">
+    <button class="copy-btn" onclick="copyText(this)">复制</button>
+cd ~/Desktop/keynote_kb
+chmod +x update_backup.sh
+./update_backup.sh
+  </div>
+  <p>脚本会自动导出本机快捷键、更新文档，并推送到 GitHub。</p>
+
+  <h2>二、恢复：重装系统后把快捷键加回电脑</h2>
+  <ol>
+    <li>打开“终端”。</li>
+    <li>复制下面命令并回车：</li>
+  </ol>
+  <div class="cmd-box">
+    <button class="copy-btn" onclick="copyText(this)">复制</button>
+cd ~/Desktop
+if [ -d keynote_kb ]; then
+  cd keynote_kb
+  git pull
+else
+  git clone https://github.com/franksix/keynote_kb.git
+  cd keynote_kb
+fi
+chmod +x restore_hotkeys.sh
+./restore_hotkeys.sh
+  </div>
+  <ol start="3">
+    <li>退出并重新打开 Keynote 和其他改过快捷键的软件。</li>
+    <li>如果改过系统级快捷键，可能需要注销重新登录或重启电脑才生效。</li>
+  </ol>
+
+  <h2>提醒</h2>
+  <div class="tip">
+    恢复前先退出 Keynote 和其他要恢复快捷键的软件。<br>
+    仓库地址：<a href="https://github.com/franksix/keynote_kb" target="_blank">https://github.com/franksix/keynote_kb</a>
+  </div>
+
+</div>
+
+<script>
+function copyText(btn) {
+  const box = btn.parentElement;
+  const text = box.innerText.replace(/^复制\s*/, '').trim();
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '已复制';
+    setTimeout(() => btn.textContent = '复制', 1500);
+  });
+}
+</script>
+</body>
+</html>
