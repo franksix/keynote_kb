@@ -6,9 +6,10 @@
 ### Keynote 讲演.app（com.apple.Keynote）
 
 - 拷贝动画：`⇧⌘C`（`@$c`）
+- 粘贴动画：`⇧⌘V`（`@$v`）
 <!-- HOTKEYS_END -->
 
-最后更新：<!-- UPDATE_TIME_START -->尚未通过脚本更新<!-- UPDATE_TIME_END -->
+最后更新：<!-- UPDATE_TIME_START -->2026-12-20 01:33:57<!-- UPDATE_TIME_END -->
 
 ## 一、备份：把本机快捷键导出并上传到 GitHub
 

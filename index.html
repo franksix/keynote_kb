@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>快捷键备份与恢复</title>
+<title>快捷键备份面板</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -14,129 +14,242 @@
     padding: 28px 16px 48px;
     line-height: 1.6;
   }
-  .container { max-width: 820px; margin: 0 auto; }
-  .header, .card {
+  .container { max-width: 860px; margin: 0 auto; }
+  .card {
     background: #fff;
     border-radius: 16px;
     padding: 24px 28px;
     box-shadow: 0 2px 10px rgba(0,0,0,0.06);
     margin-bottom: 18px;
   }
-  .header h1 { margin: 0 0 8px; font-size: 26px; }
+  .header h1 { margin: 0 0 6px; font-size: 26px; }
   .header p { margin: 0; color: #6e6e73; font-size: 14px; }
-  .meta { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 14px; font-size: 13px; color: #424245; }
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 10px 14px;
+    margin-top: 14px; font-size: 13px; color: #424245;
+  }
   .meta span { background: #f5f5f7; padding: 5px 10px; border-radius: 8px; }
-  .card h2 { font-size: 19px; margin: 0 0 14px; padding-left: 12px; border-left: 4px solid #0071e3; }
-  ol, ul { padding-left: 22px; margin: 8px 0; }
-  li { margin: 7px 0; }
+  h2 { font-size: 19px; margin: 0 0 14px; padding-left: 12px; border-left: 4px solid #0071e3; }
   .shortcut-group { border: 1px solid #e5e5ea; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
-  .shortcut-group:last-child { margin-bottom: 0; }
   .shortcut-app { font-weight: 600; font-size: 15px; margin-bottom: 8px; }
   .bundle-id { font-weight: 400; color: #8e8e93; font-size: 12px; margin-left: 6px; }
-  .shortcut-list { list-style: none; padding-left: 0; margin: 0; }
-  .shortcut-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid #f0f0f2; }
+  .shortcut-list { list-style: none; padding: 0; margin: 0; }
+  .shortcut-list li {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 8px 0; border-top: 1px solid #f0f0f2;
+  }
   .shortcut-list li:first-child { border-top: none; }
   .shortcut-key { white-space: nowrap; font-size: 13px; color: #6e6e73; }
-  kbd { display: inline-block; background: #f5f5f7; border: 1px solid #d2d2d7; border-bottom-width: 2px; border-radius: 6px; padding: 2px 8px; font-size: 13px; color: #1d1d1f; margin-right: 6px; }
+  kbd {
+    display: inline-block; background: #f5f5f7; border: 1px solid #d2d2d7;
+    border-bottom-width: 2px; border-radius: 6px; padding: 2px 8px;
+    font-size: 13px; color: #1d1d1f; margin-right: 6px;
+  }
   .raw { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 12px; color: #8e8e93; }
   .empty { color: #8e8e93; margin: 0; }
-  .cmd-box { position: relative; background: #1c1c1e; color: #f5f5f7; border-radius: 12px; padding: 16px 70px 16px 16px; margin: 12px 0; }
-  .cmd-text { margin: 0; font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; white-space: pre-wrap; word-break: break-all; }
-  .copy-btn { position: absolute; top: 10px; right: 10px; background: #0071e3; color: #fff; border: none; border-radius: 7px; padding: 5px 11px; font-size: 12px; cursor: pointer; }
-  .copy-btn:hover { background: #0077ed; }
-  .tip { background: #fff8e1; border: 1px solid #f0d58c; border-radius: 10px; padding: 12px 16px; font-size: 14px; margin-top: 10px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+  button {
+    border: none; border-radius: 10px; padding: 10px 16px;
+    font-size: 14px; cursor: pointer; transition: 0.15s;
+  }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: #0071e3; color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #0077ed; }
+  .btn-restore { background: #34c759; color: #fff; }
+  .btn-restore:hover:not(:disabled) { background: #30b753; }
+  .btn-secondary { background: #e8e8ed; color: #1d1d1f; }
+  .btn-secondary:hover:not(:disabled) { background: #dcdce2; }
+  .tip {
+    background: #fff8e1; border: 1px solid #f0d58c; border-radius: 10px;
+    padding: 10px 14px; font-size: 13px; margin-top: 10px;
+  }
+  .log-box {
+    background: #1c1c1e; color: #f5f5f7; border-radius: 12px;
+    padding: 14px 16px; height: 260px; overflow-y: auto;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-all;
+  }
+  .log-line { margin: 2px 0; }
+  .log-err { color: #ff6961; }
+  .log-ok { color: #7ee787; }
+  .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #34c759; margin-right: 6px; }
   a { color: #0071e3; text-decoration: none; }
   a:hover { text-decoration: underline; }
-  code { background: #f0f0f2; padding: 2px 6px; border-radius: 5px; font-family: "SF Mono", Menlo, monospace; font-size: 13px; }
+  .banner {
+    background: #ffebee; color: #b71c1c; padding: 10px 14px;
+    border-radius: 10px; margin-bottom: 14px; font-size: 13px; display: none;
+  }
 </style>
 </head>
 <body>
 <div class="container">
-  <div class="header">
-    <h1>快捷键备份与恢复</h1>
-    <p>把本机自定义快捷键备份到 GitHub，重装系统后一键恢复。</p>
+  <div class="card header">
+    <h1><span class="status-dot"></span>快捷键备份面板</h1>
+    <p>本地控制面板 · 关闭浏览器标签页后自动退出</p>
     <div class="meta">
-      <span>仓库位置：<a href="https://github.com/franksix/keynote_kb" target="_blank">github.com/franksix/keynote_kb</a></span>
+      <span>仓库：<a href="https://github.com/franksix/keynote_kb" target="_blank">franksix/keynote_kb</a></span>
       <span>本地路径：<code>~/Desktop/keynote_kb</code></span>
-      <span>最后更新：<!-- UPDATE_TIME_START -->尚未通过脚本更新<!-- UPDATE_TIME_END --></span>
+      <span>最后备份：<b id="lastUpdated">读取中...</b></span>
     </div>
   </div>
 
+  <div class="banner" id="tokenBanner">请双击桌面上的「启动快捷键面板」打开本页面。</div>
+
   <div class="card">
-    <h2>当前已备份的快捷键</h2>
-    <!-- HOTKEYS_START -->
-    <div class="shortcut-group">
-      <div class="shortcut-app">Keynote 讲演.app <span class="bundle-id">com.apple.Keynote</span></div>
-      <ul class="shortcut-list">
-        <li><span class="shortcut-name">拷贝动画</span><span class="shortcut-key"><kbd>⇧⌘C</kbd> <span class="raw">@$c</span></span></li>
-      </ul>
-    </div>
-    <!-- HOTKEYS_END -->
+    <h2>仓库中保存的快捷键</h2>
+    <div id="hotkeysArea"><p class="empty">正在读取...</p></div>
   </div>
 
   <div class="card">
-    <h2>一、备份：把本机快捷键导出并上传到 GitHub</h2>
-    <ol>
-      <li>打开“系统设置 → 键盘 → 键盘快捷键 → App 快捷键”，改好快捷键后点击右下角“完成”。</li>
-      <li>打开“终端”。</li>
-      <li>复制下面命令并回车：</li>
-    </ol>
-    <div class="cmd-box">
-      <button class="copy-btn" onclick="copyCmd(this)">复制</button>
-      <pre class="cmd-text">cd ~/Desktop/keynote_kb
-./update_backup.sh</pre>
+    <h2>操作</h2>
+    <div class="btn-row">
+      <button class="btn-primary" id="btnBackup" onclick="doBackup()">一键备份并上传</button>
+      <button class="btn-restore" id="btnRestore" onclick="doRestore()">一键从仓库恢复</button>
+      <button class="btn-secondary" id="btnPull" onclick="doPull()">从 GitHub 拉取最新</button>
+      <button class="btn-secondary" id="btnRefresh" onclick="doRefresh()">刷新显示</button>
     </div>
-    <p>脚本会自动导出本机快捷键、更新本页面和 README 中的快捷键清单，并推送到 GitHub。</p>
-  </div>
-
-  <div class="card">
-    <h2>二、恢复：重装系统后把快捷键加回电脑</h2>
-    <ol>
-      <li>打开“终端”。</li>
-      <li>复制下面命令并回车：</li>
-    </ol>
-    <div class="cmd-box">
-      <button class="copy-btn" onclick="copyCmd(this)">复制</button>
-      <pre class="cmd-text">cd ~/Desktop
-if [ -d keynote_kb ]; then
-  cd keynote_kb
-  git pull
-else
-  git clone https://github.com/franksix/keynote_kb.git
-  cd keynote_kb
-fi
-chmod +x restore_hotkeys.sh
-./restore_hotkeys.sh</pre>
-    </div>
-    <ol start="3">
-      <li>退出并重新打开 Keynote 和其他改过快捷键的软件。</li>
-      <li>如果改过系统级快捷键，可能需要注销重新登录或重启电脑才生效。</li>
-    </ol>
-  </div>
-
-  <div class="card">
-    <h2>注意事项</h2>
     <div class="tip">
-      恢复前先退出 Keynote 和其他要恢复快捷键的软件。<br>
-      修改快捷键后必须点击右下角“完成”，再运行备份命令。<br>
-      仓库地址：<a href="https://github.com/franksix/keynote_kb" target="_blank">https://github.com/franksix/keynote_kb</a>
+      <b>备份前：</b>先在“系统设置 → 键盘 → 键盘快捷键 → App 快捷键”改好并点右下角“完成”。<br>
+      <b>恢复前：</b>请先退出 Keynote 和其他要恢复快捷键的软件。
     </div>
+  </div>
+
+  <div class="card">
+    <h2>执行日志</h2>
+    <div class="log-box" id="logBox"><div class="log-line">等待操作...</div></div>
   </div>
 </div>
+
 <script>
-function copyCmd(btn) {
-  const text = btn.parentElement.querySelector('.cmd-text').innerText;
-  const done = () => { btn.textContent = '已复制'; setTimeout(() => btn.textContent = '复制', 1500); };
-  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
-  else fallbackCopy(text, done);
+const TOKEN = new URLSearchParams(location.search).get('token') || '';
+const logBox = document.getElementById('logBox');
+let busy = false;
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
-function fallbackCopy(text, cb) {
-  const ta = document.createElement('textarea');
-  ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
-  document.body.appendChild(ta); ta.select();
-  try { document.execCommand('copy'); cb(); } catch(e) { alert('复制失败，请手动复制'); }
-  document.body.removeChild(ta);
+function now() {
+  const d = new Date();
+  return d.toTimeString().slice(0, 8);
 }
+function logLine(text, cls) {
+  const div = document.createElement('div');
+  div.className = 'log-line' + (cls ? ' ' + cls : '');
+  div.textContent = '[' + now() + '] ' + text;
+  logBox.appendChild(div);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+function clearLog() {
+  logBox.innerHTML = '';
+}
+function setBusy(v) {
+  busy = v;
+  ['btnBackup','btnRestore','btnPull','btnRefresh'].forEach(id => {
+    document.getElementById(id).disabled = v;
+  });
+}
+async function api(path, method = 'GET') {
+  const res = await fetch(path, {
+    method,
+    headers: { 'X-Panel-Token': TOKEN }
+  });
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(txt || ('HTTP ' + res.status));
+  }
+  return res.json();
+}
+function renderStatus(st) {
+  document.getElementById('lastUpdated').textContent = st.last_updated || '未知';
+  const area = document.getElementById('hotkeysArea');
+  if (!st.hotkeys || !st.hotkeys.length) {
+    area.innerHTML = '<p class="empty">（仓库里暂时没有自定义快捷键）</p>';
+    return;
+  }
+  let html = '';
+  st.hotkeys.forEach(app => {
+    html += '<div class="shortcut-group">';
+    html += '<div class="shortcut-app">' + esc(app.app_name) +
+            ' <span class="bundle-id">' + esc(app.app_id) + '</span></div>';
+    html += '<ul class="shortcut-list">';
+    app.keys.forEach(k => {
+      html += '<li><span>' + esc(k.name) + '</span>' +
+              '<span class="shortcut-key"><kbd>' + esc(k.pretty) + '</kbd>' +
+              '<span class="raw">' + esc(k.combo) + '</span></span></li>';
+    });
+    html += '</ul></div>';
+  });
+  area.innerHTML = html;
+}
+async function loadStatus(showLog) {
+  try {
+    const st = await api('/api/status');
+    renderStatus(st);
+    if (showLog) logLine('已刷新列表', 'log-ok');
+  } catch (e) {
+    if (showLog) logLine('刷新失败：' + e.message, 'log-err');
+  }
+}
+async function runAction(path, startMsg, confirmMsg) {
+  if (busy) return;
+  if (confirmMsg && !confirm(confirmMsg)) return;
+  setBusy(true);
+  logLine('────────────');
+  logLine(startMsg);
+  try {
+    const data = await api(path, 'POST');
+    if (data.log) {
+      data.log.forEach(line => {
+        if (typeof line === 'string') logLine(line, line.includes('失败') || line.includes('错误') ? 'log-err' : '');
+        else logLine(line.text || String(line), line.cls || '');
+      });
+    }
+    if (data.status) renderStatus(data.status);
+    logLine(data.ok ? '操作完成' : '操作结束，但有错误，请查看上面日志', data.ok ? 'log-ok' : 'log-err');
+  } catch (e) {
+    logLine('执行失败：' + e.message, 'log-err');
+  } finally {
+    setBusy(false);
+  }
+}
+function doBackup() {
+  runAction('/api/backup', '开始备份本机快捷键并上传到 GitHub...',
+    '将导出本机自定义快捷键并推送到 GitHub，确定继续？');
+}
+function doRestore() {
+  runAction('/api/restore', '开始从仓库恢复快捷键到本机...',
+    '恢复会覆盖本机当前的自定义快捷键，请先退出 Keynote 等软件。确定继续？');
+}
+function doPull() {
+  runAction('/api/pull', '正在从 GitHub 拉取最新仓库...', null);
+}
+function doRefresh() {
+  if (busy) return;
+  loadStatus(true);
+}
+
+async function ping() {
+  if (!TOKEN) return;
+  try { await api('/api/ping', 'POST'); } catch (e) {}
+}
+
+window.addEventListener('load', async () => {
+  if (!TOKEN) {
+    document.getElementById('tokenBanner').style.display = 'block';
+    return;
+  }
+  await ping();
+  await loadStatus(false);
+  setInterval(() => {
+    if (!document.hidden) ping();
+  }, 3000);
+});
+
+window.addEventListener('pagehide', () => {
+  if (TOKEN && navigator.sendBeacon) {
+    navigator.sendBeacon('/api/closing?token=' + encodeURIComponent(TOKEN));
+  }
+});
 </script>
 </body>
 </html>
