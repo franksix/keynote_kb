@@ -38,7 +38,7 @@
   .app-shell {
     width: min(980px, 100%);
     height: min(680px, calc(100vh - 48px));
-    min-height: 560px;
+    min-height: min(560px, calc(100vh - 48px));
     background: var(--surface);
     border-radius: 28px;
     box-shadow: var(--shadow);
@@ -91,6 +91,8 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
+    min-height: 0;
+    overflow: hidden;
     background: var(--surface);
     padding: 22px 26px;
     gap: 16px;
@@ -172,14 +174,6 @@
     color: var(--text-muted);
   }
 
-  .bottom-bar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    padding-top: 4px;
-    flex-shrink: 0;
-  }
   .icon-btn {
     width: 42px; height: 42px;
     border-radius: 50%;
@@ -201,34 +195,106 @@
   .icon-btn.primary:hover:not(:disabled) { background: var(--teal-dark); }
 
   /* 快捷键页 */
+  .shortcuts-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: #3b5550;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .tool-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .tool-btn:hover { background: var(--teal-soft); color: var(--teal-dark); }
   .shortcuts-wrap {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     display: flex;
     flex-direction: column;
     gap: 12px;
+    padding-right: 4px;
+    padding-bottom: 4px;
   }
   .shortcut-group {
+    flex: 0 0 auto;
     background: var(--surface-soft);
     border: 1px solid var(--border);
     border-radius: 22px;
-    padding: 16px 18px;
+    padding: 14px 18px;
   }
   .shortcut-head {
-    display: flex; align-items: center; gap: 8px;
-    margin-bottom: 10px;
-    font-weight: 680; font-size: 15px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-weight: 680;
+    font-size: 15px;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
   }
-  .shortcut-head span { color: #95a7a4; font-weight: 400; font-size: 12px; }
-  .shortcut-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
-  .shortcut-list li {
+  .shortcut-head:hover .app-name { color: var(--teal-dark); }
+  .chev {
+    width: 16px; height: 16px;
+    flex: 0 0 auto;
+    color: #7f9692;
+    transition: transform 0.18s;
+  }
+  .shortcut-group.collapsed .chev { transform: rotate(-90deg); }
+  .shortcut-head .app-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .shortcut-head .app-id { color: #95a7a4; font-weight: 400; font-size: 12px; white-space: nowrap; }
+  .shortcut-head .app-count {
+    color: var(--teal-dark);
+    background: var(--teal-soft);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .shortcut-list {
+    list-style: none; padding: 0; margin: 10px 0 0;
+    display: flex; flex-direction: column;
     background: #fff;
     border: 1px solid #e8f1ef;
     border-radius: 14px;
-    padding: 11px 14px;
-    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    overflow: hidden;
   }
+  .shortcut-group.collapsed .shortcut-list { display: none; }
+  .shortcut-list li {
+    padding: 9px 14px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    border-bottom: 1px solid #eef4f2;
+    transition: background 0.15s;
+  }
+  .shortcut-list li:last-child { border-bottom: none; }
+  .shortcut-list li:hover { background: #f6fbfa; }
   .shortcut-name { font-size: 14px; font-weight: 500; }
   .shortcut-key { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); white-space: nowrap; }
   kbd {
@@ -247,6 +313,80 @@
     margin: auto;
     color: var(--text-muted);
     font-size: 14px;
+  }
+
+  /* 云同步状态徽章 */
+  .cloud-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; padding: 5px 11px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-soft);
+    color: var(--text-muted); cursor: pointer; transition: 0.15s;
+    font-family: inherit; white-space: nowrap;
+  }
+  .cloud-badge:hover { background: var(--teal-soft); color: var(--teal-dark); }
+  .cloud-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: #b4c4c1; }
+  .cloud-badge.on { background: var(--green-soft); border-color: #cfe6d6; color: var(--green-dark); }
+  .cloud-badge.on .dot { background: var(--green-dark); }
+
+  /* 云同步向导 */
+  .setup-wrap {
+    flex: 1; min-height: 0; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 14px;
+    padding-right: 4px;
+  }
+  .setup-steps { display: flex; gap: 6px; flex-shrink: 0; }
+  .setup-step-dot {
+    flex: 1; height: 5px; border-radius: 999px; background: var(--border);
+  }
+  .setup-step-dot.done { background: var(--teal-bright); }
+  .setup-step-dot.current { background: var(--teal); }
+  .setup-hint {
+    background: var(--teal-soft); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 16px;
+    font-size: 13px; color: var(--teal-dark); flex-shrink: 0;
+  }
+  .setup-card {
+    background: var(--surface-soft); border: 1px solid var(--border);
+    border-radius: 22px; padding: 20px 22px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .setup-card h3 { margin: 0; font-size: 16px; font-weight: 680; }
+  .setup-card p { margin: 0; font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+  .setup-card a { color: var(--teal-dark); }
+  .setup-card code {
+    font-family: "SF Mono", Menlo, monospace; font-size: 12px;
+    background: #fff; border: 1px solid var(--border); border-radius: 6px;
+    padding: 2px 6px;
+  }
+  .setup-input-row { display: flex; gap: 8px; }
+  .setup-input {
+    flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; font-size: 13px; font-family: inherit;
+    background: #fff; color: var(--text);
+  }
+  .setup-input:focus { outline: none; border-color: var(--teal-bright); }
+  .setup-btn {
+    border: none; border-radius: 12px; padding: 10px 18px;
+    font-size: 13px; font-family: inherit; font-weight: 600;
+    background: var(--teal); color: #fff; cursor: pointer; transition: 0.15s;
+    white-space: nowrap;
+  }
+  .setup-btn:hover:not(:disabled) { background: var(--teal-dark); }
+  .setup-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .setup-btn.ghost { background: var(--surface-soft); color: var(--text-muted); border: 1px solid var(--border); }
+  .setup-btn.ghost:hover:not(:disabled) { background: var(--teal-soft); color: var(--teal-dark); }
+  .setup-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  .device-code-box {
+    display: flex; align-items: center; justify-content: center;
+    background: #fff; border: 1px dashed var(--teal-bright); border-radius: 16px;
+    padding: 16px; font-family: "SF Mono", Menlo, monospace;
+    font-size: 26px; font-weight: 700; letter-spacing: 2px; color: var(--teal-dark);
+  }
+  .device-status { font-size: 12.5px; color: var(--text-muted); text-align: center; }
+  .setup-connected {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--green-soft); border: 1px solid #cfe6d6;
+    border-radius: 14px; padding: 12px 14px; color: var(--green-dark); font-size: 13px;
   }
 
   /* 日志页 */
@@ -350,13 +490,18 @@
 
     <div class="top-bar">
       <div class="top-title" id="topTitle">控制台</div>
-      <div class="time-badge" id="lastUpdated" title="最后备份时间">读取中...</div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="cloud-badge" id="cloudBadge" onclick="openSetup()" title="云同步设置">
+          <span class="dot"></span><span id="cloudBadgeText">云同步未连接</span>
+        </button>
+        <div class="time-badge" id="lastUpdated" title="最后备份时间">读取中...</div>
+      </div>
     </div>
 
     <!-- 控制台：只保留 5 个核心元素 -->
     <section class="view active" id="view-actions">
       <div class="actions-row">
-        <button class="action-card" id="btnBackup" onclick="doBackup()" title="导出本机快捷键并上传到 GitHub">
+        <button class="action-card" id="btnBackup" onclick="doBackup()" title="导出本机快捷键并上传到私有仓库">
           <div class="action-circle">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 16V4M12 4l-4 4M12 4l4 4"></path>
@@ -364,10 +509,10 @@
             </svg>
           </div>
           <div class="action-label">备份</div>
-          <div class="action-sub">导出并上传</div>
+          <div class="action-sub">导出并上传到云端</div>
         </button>
 
-        <button class="action-card restore" id="btnRestore" onclick="doRestore()" title="把仓库里的快捷键恢复到本机">
+        <button class="action-card restore" id="btnRestore" onclick="doRestore()" title="从私有仓库拉取并写回本机">
           <div class="action-circle">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 4v12M12 16l-4-4M12 16l4-4"></path>
@@ -375,34 +520,21 @@
             </svg>
           </div>
           <div class="action-label">恢复</div>
-          <div class="action-sub">写回本机</div>
-        </button>
-      </div>
-
-      <div class="bottom-bar">
-        <button class="icon-btn" id="btnPull" onclick="doPull()" title="从 GitHub 拉取最新">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"></path>
-            <path d="M21 3v6h-6M3 21v-6h6"></path>
-          </svg>
-        </button>
-        <button class="icon-btn" id="btnRefresh" onclick="doRefresh()" title="刷新显示">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
-            <path d="M3 3v5h5"></path>
-          </svg>
-        </button>
-        <button class="icon-btn primary" onclick="switchView('logs')" title="查看日志">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="16" rx="3"></rect>
-            <path d="M7 9l3 3-3 3M13 15h4"></path>
-          </svg>
+          <div class="action-sub">从云端写回本机</div>
         </button>
       </div>
     </section>
 
     <!-- 快捷键页 -->
     <section class="view" id="view-shortcuts">
+      <div class="shortcuts-toolbar">
+        <button class="tool-btn" id="btnRefresh" onclick="doRefresh()" title="刷新快捷键列表">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+          刷新
+        </button>
+        <button class="tool-btn" onclick="setAllGroups(true)" title="折叠所有应用">全部折叠</button>
+        <button class="tool-btn" onclick="setAllGroups(false)" title="展开所有应用">全部展开</button>
+      </div>
       <div class="shortcuts-wrap" id="hotkeysArea">
         <div class="empty-state">读取中...</div>
       </div>
@@ -419,6 +551,15 @@
           </button>
         </div>
         <div class="log-box" id="logBox"><div class="log-line">等待操作...</div></div>
+      </div>
+    </section>
+
+    <!-- 云同步向导 -->
+    <section class="view" id="view-setup">
+      <div class="setup-wrap" id="setupWrap">
+        <div class="setup-steps" id="setupSteps"></div>
+        <div class="setup-hint" id="setupHint" style="display:none"></div>
+        <div id="setupBody"></div>
       </div>
     </section>
   </main>
@@ -447,34 +588,59 @@ function clearLog() {
 }
 function setBusy(v) {
   busy = v;
-  ['btnBackup','btnRestore','btnPull','btnRefresh'].forEach(id => {
+  ['btnBackup','btnRestore','btnRefresh'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.disabled = v;
   });
 }
 function switchView(view) {
+  const railView = view === 'setup' ? 'actions' : view;
   document.querySelectorAll('.rail-btn[data-view]').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.view === view);
+    btn.classList.toggle('active', btn.dataset.view === railView);
   });
   document.querySelectorAll('.view').forEach(v => {
     v.classList.toggle('active', v.id === 'view-' + view);
   });
-  const titles = { actions: '控制台', shortcuts: '已存快捷键', logs: '执行日志' };
+  const titles = { actions: '控制台', shortcuts: '已存快捷键', logs: '执行日志', setup: '云同步设置' };
   document.getElementById('topTitle').textContent = titles[view] || '';
 }
-async function api(path, method = 'GET') {
-  const res = await fetch(path, {
-    method,
-    headers: { 'X-Panel-Token': TOKEN }
-  });
+async function api(path, method = 'GET', body = null) {
+  const headers = { 'X-Panel-Token': TOKEN };
+  const options = { method, headers };
+  if (body !== null) {
+    headers['Content-Type'] = 'application/json';
+    options.body = JSON.stringify(body);
+  }
+  const res = await fetch(path, options);
   if (!res.ok) {
     const txt = await res.text();
     throw new Error(txt || ('HTTP ' + res.status));
   }
   return res.json();
 }
+const collapsedApps = new Set();
+const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+function applyGroupState(group, collapsed) {
+  group.classList.toggle('collapsed', collapsed);
+  const head = group.querySelector('.shortcut-head');
+  if (head) head.setAttribute('aria-expanded', String(!collapsed));
+}
+function toggleGroup(appId) {
+  if (collapsedApps.has(appId)) collapsedApps.delete(appId);
+  else collapsedApps.add(appId);
+  const group = document.querySelector('.shortcut-group[data-app="' + CSS.escape(appId) + '"]');
+  if (group) applyGroupState(group, collapsedApps.has(appId));
+}
+function setAllGroups(collapsed) {
+  collapsedApps.clear();
+  document.querySelectorAll('.shortcut-group').forEach(group => {
+    if (collapsed) collapsedApps.add(group.dataset.app);
+    applyGroupState(group, collapsed);
+  });
+}
 function renderStatus(st) {
   document.getElementById('lastUpdated').textContent = '最后备份 ' + (st.last_updated || '未知');
+  if (st.setup) updateCloudBadge(st.setup);
   const apps = st.hotkeys || [];
   const area = document.getElementById('hotkeysArea');
   if (!apps.length) {
@@ -483,8 +649,15 @@ function renderStatus(st) {
   }
   let html = '';
   apps.forEach(app => {
-    html += '<div class="shortcut-group">';
-    html += '<div class="shortcut-head">' + esc(app.app_name) + ' <span>' + esc(app.app_id) + '</span></div>';
+    const id = app.app_id || '';
+    const collapsed = collapsedApps.has(id);
+    const count = (app.keys || []).length;
+    html += '<div class="shortcut-group' + (collapsed ? ' collapsed' : '') + '" data-app="' + esc(id) + '">';
+    html += '<button type="button" class="shortcut-head" aria-expanded="' + (!collapsed) + '" ' +
+            'onclick="toggleGroup(this.closest(\'.shortcut-group\').dataset.app)">' +
+            CHEV + '<span class="app-name">' + esc(app.app_name) + '</span>' +
+            '<span class="app-id">' + esc(id) + '</span>' +
+            '<span class="app-count">' + count + ' 项</span></button>';
     html += '<ul class="shortcut-list">';
     (app.keys || []).forEach(k => {
       html += '<li><span class="shortcut-name">' + esc(k.name) + '</span>' +
@@ -529,17 +702,309 @@ async function runAction(path, startMsg, confirmMsg) {
     setBusy(false);
   }
 }
-function doBackup() {
-  runAction('/api/backup', '开始备份并上传...', '导出本机快捷键并推送到 GitHub？');
+function showLogLines(lines) {
+  (lines || []).forEach(line => {
+    if (typeof line === 'string') {
+      logLine(line, line.includes('失败') || line.includes('错误') ? 'log-err' : '');
+    } else {
+      logLine(line.text || String(line), line.cls || '');
+    }
+  });
 }
-function doRestore() {
-  runAction('/api/restore', '开始从仓库恢复...', '恢复会覆盖本机当前自定义快捷键，确定继续？');
+// 备份/恢复是主业，云端是支撑。未连接时自动进入向导，定位到缺失的那一步。
+let setupHint = '';
+async function ensureCloud() {
+  let st;
+  try {
+    st = await api('/api/setup/status');
+  } catch (e) {
+    alert('读取云同步状态失败：' + e.message);
+    return false;
+  }
+  if (st.connected) return true;
+  setupHint = '备份和恢复需要先连接云端仓库，请按下面步骤完成设置。';
+  await openSetup();
+  return false;
 }
-function doPull() {
-  runAction('/api/pull', '从 GitHub 拉取最新...', null);
+async function doBackup() {
+  if (busy) return;
+  if (!(await ensureCloud())) return;
+  cloudAction('/api/backup', '上传本机快捷键到云端...', '把本机当前快捷键提交并推送到私有仓库，确定继续？');
+}
+async function doRestore() {
+  if (busy) return;
+  if (!(await ensureCloud())) return;
+  cloudAction('/api/restore', '从云端恢复...', '从私有仓库拉取并覆盖本机当前快捷键，确定继续？');
+}
+function cloudAction(path, startMsg, confirmMsg) {
+  if (confirmMsg && !confirm(confirmMsg)) return;
+  switchView('logs');
+  runAction(path, startMsg, null);
 }
 function doRefresh() {
   if (!busy) loadStatus(true);
+}
+
+/* ---------- 云同步向导 ---------- */
+let setupInfo = null;
+let devicePollTimer = null;
+const SETUP_STEPS = ['应用凭据', '创建仓库', '本地目录', '授权', '验证'];
+
+function updateCloudBadge(st) {
+  const badge = document.getElementById('cloudBadge');
+  const text = document.getElementById('cloudBadgeText');
+  if (!st) { text.textContent = '云同步设置'; badge.classList.remove('on'); return; }
+  if (st.connected) {
+    text.textContent = '已连接 ' + st.repo;
+    badge.classList.add('on');
+  } else {
+    text.textContent = '云同步未连接';
+    badge.classList.remove('on');
+  }
+}
+function renderSetupSteps(current) {
+  const box = document.getElementById('setupSteps');
+  box.innerHTML = SETUP_STEPS.map((_, i) => {
+    const cls = i < current ? 'done' : (i === current ? 'current' : '');
+    return '<div class="setup-step-dot ' + cls + '" title="' + esc(SETUP_STEPS[i]) + '"></div>';
+  }).join('');
+}
+function stopDevicePoll() {
+  if (devicePollTimer) { clearTimeout(devicePollTimer); devicePollTimer = null; }
+}
+async function openSetup() {
+  switchView('setup');
+  stopDevicePoll();
+  try {
+    setupInfo = await api('/api/setup/status');
+    updateCloudBadge(setupInfo);
+    renderSetup(setupInfo);
+  } catch (e) {
+    document.getElementById('setupBody').innerHTML = '<div class="setup-card"><p>读取设置失败：' + esc(e.message) + '</p></div>';
+  }
+}
+function renderSetup(st) {
+  const body = document.getElementById('setupBody');
+  if (st.connected) {
+    setupHint = '';
+    document.getElementById('setupHint').style.display = 'none';
+    renderSetupSteps(SETUP_STEPS.length);
+    body.innerHTML =
+      '<div class="setup-connected"><span>已连接私有仓库</span><strong>' + esc(st.repo) + '</strong></div>' +
+      '<div class="setup-card">' +
+        '<h3>云同步已就绪</h3>' +
+        '<p>数据保存在你的私有仓库根目录（my_hotkeys.json 与两个 plist）。控制台的「备份」会把本机快捷键提交并推送到云端，「恢复」会先从云端拉取再写回本机。这里也可以直接操作。</p>' +
+        '<div class="setup-actions">' +
+          '<button class="setup-btn" id="setupUpload">上传到云端</button>' +
+          '<button class="setup-btn ghost" id="setupDownload">从云端恢复</button>' +
+          '<button class="setup-btn ghost" id="setupDisconnect">断开连接</button>' +
+          '<button class="setup-btn ghost" onclick="switchView(\'actions\')">返回控制台</button>' +
+        '</div>' +
+      '</div>';
+    document.getElementById('setupUpload').onclick = () => {
+      cloudAction('/api/backup', '上传本机快捷键到云端...', '把本机当前快捷键提交并推送到私有仓库，确定继续？');
+    };
+    document.getElementById('setupDownload').onclick = () => {
+      cloudAction('/api/restore', '从云端恢复...', '从私有仓库拉取并覆盖本机当前快捷键，确定继续？');
+    };
+    document.getElementById('setupDisconnect').onclick = async () => {
+      if (!confirm('断开云同步会清除本机令牌和仓库配置，确定继续？')) return;
+      const data = await runSetupAction('/api/setup/disconnect');
+      if (data) { setupInfo = data.setup || await api('/api/setup/status'); renderSetup(setupInfo); }
+    };
+    return;
+  }
+  let step;
+  if (!st.client_id_configured) step = 0;
+  else if (!st.repo) step = 1;
+  else if (!st.has_token) step = 2;
+  else step = 3;
+  renderSetupSteps(step);
+  const hintEl = document.getElementById('setupHint');
+  if (setupHint) { hintEl.textContent = setupHint; hintEl.style.display = ''; }
+  else { hintEl.style.display = 'none'; }
+  if (step === 0) renderStepClientId();
+  else if (step === 1) renderStepRepo();
+  else if (step === 2) renderStepDirAndAuth(st);
+  else renderStepVerify(st);
+}
+function renderStepClientId() {
+  document.getElementById('setupBody').innerHTML =
+    '<div class="setup-card">' +
+      '<h3>第 1 步 · 注册 OAuth App</h3>' +
+      '<p>打开 <a href="https://github.com/settings/developers" target="_blank">GitHub Developer settings</a>，' +
+      '点击 <strong>New OAuth App</strong>，任意填写名称，Homepage URL 填 <code>http://localhost</code>，' +
+      'Callback URL 也填 <code>http://localhost</code>。创建后进入应用设置，勾选启用 <strong>Device Flow</strong>，' +
+      '然后复制页面上的 <strong>Client ID</strong>（不是 Secret）粘贴到下面。</p>' +
+      '<div class="setup-input-row">' +
+        '<input class="setup-input" id="clientIdInput" placeholder="粘贴 Client ID">' +
+        '<button class="setup-btn" id="clientIdSave">保存</button>' +
+      '</div>' +
+      '<p>这一步只需做一次，Client ID 会保存在本机配置中。</p>' +
+    '</div>';
+  document.getElementById('clientIdSave').onclick = async () => {
+    const value = document.getElementById('clientIdInput').value.trim();
+    if (!value) { alert('请填写 Client ID'); return; }
+    const data = await api('/api/setup/client-id', 'POST', { value });
+    if (data.ok) { setupInfo = data.setup; renderSetup(setupInfo); }
+    else alert(data.error || '保存失败');
+  };
+}
+function renderStepRepo() {
+  document.getElementById('setupBody').innerHTML =
+    '<div class="setup-card">' +
+      '<h3>第 2 步 · 创建私有仓库</h3>' +
+      '<p>打开 <a href="https://github.com/new" target="_blank">新建仓库页面</a>，' +
+      '仓库名随意（例如 <code>my-shortcuts</code>），<strong>务必勾选 Private（私有）</strong>，' +
+      '不要初始化 README。创建后把仓库地址粘贴到下面（支持 <code>owner/repo</code> 或完整 URL）。</p>' +
+      '<div class="setup-input-row">' +
+        '<input class="setup-input" id="repoInput" placeholder="owner/repo">' +
+        '<button class="setup-btn" id="repoSave">保存</button>' +
+      '</div>' +
+      '<div class="setup-actions">' +
+        '<button class="setup-btn ghost" onclick="openSetup()">重新检查状态</button>' +
+      '</div>' +
+    '</div>';
+  document.getElementById('repoSave').onclick = async () => {
+    const value = document.getElementById('repoInput').value.trim();
+    if (!value) { alert('请填写仓库地址'); return; }
+    const data = await api('/api/setup/repo', 'POST', { value });
+    if (data.ok) {
+      setupInfo = data.setup;
+      renderStepDirAndAuth(setupInfo);
+    } else alert(data.error || '保存失败');
+  };
+}
+function renderStepDirAndAuth(st) {
+  renderSetupSteps(2);
+  document.getElementById('setupBody').innerHTML =
+    '<div class="setup-card">' +
+      '<h3>第 3 步 · 选择本地目录</h3>' +
+      '<p>选择一个本地文件夹存放备份数据。点击按钮会弹出系统文件夹选择框。</p>' +
+      '<div class="setup-input-row">' +
+        '<input class="setup-input" id="dirInput" placeholder="或手动输入文件夹路径" value="' + esc(st.data_dir || '') + '">' +
+        '<button class="setup-btn ghost" id="dirPick">选择…</button>' +
+      '</div>' +
+      '<div class="setup-actions">' +
+        '<button class="setup-btn" id="dirSave">保存并开始授权</button>' +
+      '</div>' +
+    '</div>';
+  document.getElementById('dirPick').onclick = async () => {
+    const data = await api('/api/setup/pick-dir', 'POST');
+    if (data.path) document.getElementById('dirInput').value = data.path;
+  };
+  document.getElementById('dirSave').onclick = async () => {
+    const value = document.getElementById('dirInput').value.trim();
+    if (!value) { alert('请选择或输入目录'); return; }
+    const data = await api('/api/setup/data-dir', 'POST', { value });
+    if (data.ok) { setupInfo = data.setup; renderDeviceAuth(); }
+    else alert(data.error || '保存失败');
+  };
+}
+function renderDeviceAuth() {
+  renderSetupSteps(3);
+  document.getElementById('setupBody').innerHTML =
+    '<div class="setup-card">' +
+      '<h3>第 4 步 · GitHub 授权</h3>' +
+      '<p>点击下方按钮获取验证码，然后打开 <a href="https://github.com/login/device" target="_blank">github.com/login/device</a>，' +
+      '输入验证码并授权。授权完成后这里会自动进入下一步。</p>' +
+      '<div class="setup-actions"><button class="setup-btn" id="deviceStart">获取验证码</button></div>' +
+      '<div id="deviceArea"></div>' +
+    '</div>';
+  document.getElementById('deviceStart').onclick = startDeviceFlow;
+}
+async function startDeviceFlow() {
+  const btn = document.getElementById('deviceStart');
+  btn.disabled = true;
+  const area = document.getElementById('deviceArea');
+  area.innerHTML = '<p class="device-status">正在申请验证码…</p>';
+  try {
+    const data = await api('/api/setup/device/start', 'POST');
+    if (!data.ok) {
+      area.innerHTML = '<p class="device-status" style="color:var(--danger)">' + esc(data.error || '获取失败') + '</p>';
+      btn.disabled = false;
+      return;
+    }
+    let interval = data.interval || 5;
+    const deadline = Date.now() + (data.expires_in || 900) * 1000;
+    area.innerHTML =
+      '<div class="device-code-box">' + esc(data.user_code) + '</div>' +
+      '<p class="device-status">请打开 <a href="' + esc(data.verification_uri) + '" target="_blank">' + esc(data.verification_uri) + '</a> 输入上面的验证码</p>' +
+      '<p class="device-status" id="deviceHint">等待授权中…</p>';
+    btn.textContent = '重新获取验证码';
+    const poll = async () => {
+      if (Date.now() > deadline) {
+        area.innerHTML = '<p class="device-status" style="color:var(--danger)">验证码已过期，请重新获取</p>';
+        btn.disabled = false;
+        return;
+      }
+      try {
+        const res = await api('/api/setup/device/poll', 'POST');
+        if (res.status === 'authorized') {
+          stopDevicePoll();
+          const st = await api('/api/setup/status');
+          setupInfo = st;
+          renderStepVerify(st);
+          return;
+        }
+        if (res.status === 'pending') {
+          if (res.interval) interval = res.interval;
+          document.getElementById('deviceHint').textContent = '等待授权中…（每 ' + interval + ' 秒检查一次）';
+          devicePollTimer = setTimeout(poll, interval * 1000);
+          return;
+        }
+        const hint = document.getElementById('deviceHint');
+        if (hint) hint.textContent = res.error || '授权失败';
+        if (res.status === 'expired' || res.status === 'denied') btn.disabled = false;
+        else devicePollTimer = setTimeout(poll, Math.max(interval, 3) * 1000);
+      } catch (e) {
+        devicePollTimer = setTimeout(poll, Math.max(interval, 3) * 1000);
+      }
+    };
+    devicePollTimer = setTimeout(poll, interval * 1000);
+  } catch (e) {
+    area.innerHTML = '<p class="device-status" style="color:var(--danger)">' + esc(e.message) + '</p>';
+    btn.disabled = false;
+  }
+}
+function renderStepVerify(st) {
+  renderSetupSteps(4);
+  document.getElementById('setupBody').innerHTML =
+    '<div class="setup-card">' +
+      '<h3>第 5 步 · 验证并初始化</h3>' +
+      '<p>准备把 <strong>' + esc(st.repo) + '</strong> 初始化为你的私有备份仓库，' +
+      '并做一次首次推送。本地目录：<code>' + esc(st.data_dir || '') + '</code></p>' +
+      '<div class="setup-actions">' +
+        '<button class="setup-btn ghost" onclick="openSetup()">重新检查状态</button>' +
+        '<button class="setup-btn" id="verifyBtn">验证并推送</button>' +
+      '</div>' +
+      '<div id="verifyLog"></div>' +
+    '</div>';
+  document.getElementById('verifyBtn').onclick = async () => {
+    const btn = document.getElementById('verifyBtn');
+    btn.disabled = true;
+    const box = document.getElementById('verifyLog');
+    try {
+      const data = await api('/api/setup/verify', 'POST');
+      showLogLines(data.log);
+      if (data.ok) {
+        const st2 = await api('/api/setup/status');
+        updateCloudBadge(st2);
+        renderSetup(st2);
+        switchView('logs');
+      } else {
+        box.innerHTML = '<p class="device-status" style="color:var(--danger)">验证未成功，请查看日志</p>';
+        btn.disabled = false;
+      }
+    } catch (e) {
+      box.innerHTML = '<p class="device-status" style="color:var(--danger)">' + esc(e.message) + '</p>';
+      btn.disabled = false;
+    }
+  };
+}
+async function runSetupAction(path) {
+  try { return await api(path, 'POST'); }
+  catch (e) { alert('操作失败：' + e.message); return null; }
 }
 async function ping() {
   if (!TOKEN) return;
